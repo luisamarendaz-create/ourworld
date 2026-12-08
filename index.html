@@ -75,6 +75,7 @@ footer{text-align:center;color:#a18d94;font-size:11px;margin-top:28px}
     <div style="margin-top:14px" class="account-row"><input class="field" id="joinCode" placeholder="Paste partner's invitation code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32"><button class="btn secondary" id="joinPair">Join partner</button></div>
   </div>
   <div id="connectedBox" class="hidden"><p class="account-hint">Your couple space is connected. Notes, drawings, photos, pings, and dates sync across your two accounts while the app is open.</p><div class="cloud-state" id="syncStatus" aria-live="polite">Connecting…</div></div>
+  <div id="pushBox" class="hidden" style="margin-top:12px"><div class="account-actions"><button class="btn secondary" id="enablePush">Enable iPhone notifications ♡</button></div><div class="account-hint" id="pushInfo" aria-live="polite">Allow notifications so you can receive little pings even when OurWorld is closed.</div></div>
   <div id="signedInBox" class="hidden"><div class="account-actions"><button class="btn light" id="signOut">Sign out</button></div></div>
 </section>
 <section class="hero">
@@ -179,6 +180,7 @@ if ('serviceWorker' in navigator) {
 // === CONFIG: paste PUBLIC credentials from Supabase Project Settings > API Keys ===
 // A publishable/anon key is safe in frontend code WHEN RLS is enabled.
 // NEVER paste a service_role key or secret API key here.
+const OW_PUSH_PUBLIC_KEY = "BK3F_KWbmszYN3fTTpxlvcxeV0ZieE9ohkoPQY4jwxh95AmYSd-4-7g4D3BCrvbMRlLp6N8fWjGnNriZCh6T3rE";
 const OW_CONFIG = {
   url: 'https://nfabbhtjpcfwvowtkyid.supabase.co',
   publishableKey: 'sb_publishable_0sIgTEYLpcxN0K1JMQB7hw__GZV1jlS'
@@ -208,6 +210,70 @@ const OW_CONFIG = {
   const showError = e => toast(e?.message || String(e));
   const lockButton = async (id, fn) => { const b=el(id); b.disabled=true; try{await fn()}catch(e){showError(e)}finally{b.disabled=false} };
 
+
+  // Phase 3: iPhone Web Push. No secret VAPID keys are stored in this HTML.
+  function pushSupported(){ return window.isSecureContext && ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window); }
+  function pushInfo(message){ el('pushInfo').textContent=message; }
+  function decodeVapid(input){
+    const padded=input+'='.repeat((4-input.length%4)%4);
+    const raw=atob(padded.replace(/-/g,'+').replace(/_/g,'/'));
+    return Uint8Array.from(raw, c=>c.charCodeAt(0));
+  }
+  async function syncPushSubscription(){
+    if(!user || !pairId || !pushSupported() || Notification.permission!=='granted')return;
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    if(!sub)return;
+    const json=sub.toJSON();
+    if(!json?.keys?.p256dh || !json?.keys?.auth)return;
+    const {error}=await client.from('ourworld_push_subscriptions').upsert({
+      endpoint:sub.endpoint,user_id:user.id,pair_id:pairId,
+      p256dh:json.keys.p256dh,auth_secret:json.keys.auth,
+      updated_at:new Date().toISOString()
+    },{onConflict:'endpoint'});
+    if(error)throw error;
+    pushInfo('Notifications enabled ♡ You can close OurWorld and still get pings.');
+    el('enablePush').textContent='Notifications enabled ♡';
+  }
+  async function enablePush(){
+    if(!user || !pairId)return toast('Sign in and connect your couple space first ♡');
+    if(!pushSupported())return pushInfo('Open OurWorld from its iPhone Home Screen icon (iOS 16.4+) to enable notifications.');
+    if(Notification.permission==='denied')return pushInfo('Notifications are blocked. Enable OurWorld in iPhone Settings → Notifications.');
+    // Request permission immediately following the button tap, required by iOS.
+    const permission=await Notification.requestPermission();
+    if(permission!=='granted')return pushInfo('Notifications were not allowed. You can change this in iPhone Settings.');
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(sub && !sub.options?.applicationServerKey){await sub.unsubscribe();sub=null;}
+    if(!sub){sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeVapid(OW_PUSH_PUBLIC_KEY)});}
+    await syncPushSubscription();
+    toast('iPhone notifications enabled ♡');
+  }
+  el('enablePush').addEventListener('click',()=>enablePush().catch(showError));
+  async function updatePushUI(){
+    toggle('pushBox',!!user && !!pairId);
+    if(!user || !pairId)return;
+    if(!pushSupported()){pushInfo('To receive alerts, open the installed Home Screen app on iPhone with iOS 16.4+ or use a supported desktop browser.');return;}
+    if(Notification.permission==='granted'){
+      try {await syncPushSubscription();}
+      catch(e){pushInfo('Notifications need reconnection: '+e.message);}
+    }else if(Notification.permission==='denied')pushInfo('Notifications blocked. Open iPhone Settings → Notifications → OurWorld.');
+    else pushInfo('Tap Enable notifications and choose Allow to receive pings when the app is closed.');
+  }
+  async function notifyPartner(pingId){
+    // Sending is authenticated and the server checks the ping sender and couple membership.
+    // Failures here never undo the actual ping, which is already saved in the database.
+    const {data:{session}}=await client.auth.getSession();
+    if(!session?.access_token) return;
+    try {
+      const response=await fetch(OW_CONFIG.url+'/functions/v1/ourworld-push',{
+        method:'POST',headers:{'Content-Type':'application/json','apikey':OW_CONFIG.publishableKey,'Authorization':'Bearer '+session.access_token},
+        body:JSON.stringify({ping_id:pingId})
+      });
+      if(!response.ok){console.warn('OurWorld push delivery request failed',response.status);toast('Ping saved ♡ Push notification might be unavailable.');}
+    }catch(e){console.warn('OurWorld push delivery unavailable',e);}
+  }
+
   function resetSharedUI() {
     el('pingHistory').textContent='Sign in and pair to see recent pings.';
     if (lastPhotoObjectURL) URL.revokeObjectURL(lastPhotoObjectURL);
@@ -231,7 +297,7 @@ const OW_CONFIG = {
     if(changed) { await stopChannel(); pairId=null; OW.paired=false; lastInvite=''; toggle('inviteOutput',false); resetSharedUI(); }
     user=current;
     toggle('authBox',!user);toggle('signedInBox',!!user);
-    if(!user){toggle('pairBox',false);toggle('connectedBox',false);setStatus('Sign in to create your private space');return;}
+    if(!user){toggle('pairBox',false);toggle('connectedBox',false);toggle('pushBox',false);setStatus('Sign in to create your private space');return;}
     setStatus('Signed in · '+user.email);
     const {data:pid,error:e}=await client.rpc('ourworld_my_pair');if(e)throw e;
     const different=pairId!==pid;
@@ -239,8 +305,9 @@ const OW_CONFIG = {
     pairId=pid || null; OW.paired=!!pid;
     toggle('pairBox',!pid || !!lastInvite);toggle('connectedBox',!!pid);
     toggle('createPair',!pid);toggle('joinPair',!pid);toggle('joinCode',!pid);toggle('renewInvite',!!pid && !!lastInvite);
-    if(!pid){syncStatus('Waiting for private pairing');return;}
+    if(!pid){toggle('pushBox',false);syncStatus('Waiting for private pairing');return;}
     if(different){resetSharedUI();await reloadAll();await subscribe();}
+    updatePushUI().catch(e=>console.warn("OurWorld push subscription restore:",e));
   }
   async function subscribe(){
     if(!pairId)return;
@@ -302,9 +369,11 @@ const OW_CONFIG = {
   async function sendPing(message){
     if(!OW.paired)return toast('Pair your accounts first ♡');
     if(message.length>500)return toast('Please keep the ping under 500 characters ♡');
-    const {error}=await client.from('ourworld_pings').insert({pair_id:pairId,sender_id:user.id,message});
+    const {data,error}=await client.from('ourworld_pings').insert({pair_id:pairId,sender_id:user.id,message}).select('id').single();
     if(error)return showError(error);
     toast('Ping sent ♡');el('customPing').value='';queueReload();
+    // Let the server deliver Web Push even if the recipient has closed the app.
+    await notifyPartner(data.id);
   }
   el('signUp').onclick=()=>lockButton('signUp',async()=>{
     const email=el('authEmail').value.trim(), password=el('authPassword').value;

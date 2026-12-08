@@ -1,6 +1,6 @@
 // OurWorld service worker v2: fresh app HTML first, cached copy only if offline.
 // Authentication tokens and Supabase requests must never be cached here.
-const CACHE_NAME = 'ourworld-shell-v2';
+const CACHE_NAME = 'ourworld-shell-v3-push';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './apple-touch-icon.png',
   './icon-192.png', './icon-512.png', './favicon-32x32.png', './favicon-16x16.png'
@@ -32,4 +32,27 @@ self.addEventListener('fetch', event => {
     if (response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(c => c.put(req, copy)); }
     return response;
   })));
+});
+
+// iPhone web push works when the Home Screen app isn't open.
+self.addEventListener('push', event => {
+  let data={};
+  try { data=event.data?.json() || {}; } catch { data={body:event.data?.text() || ''}; }
+  const title='OurWorld ♡';
+  const body=(typeof data.body==='string' ? data.body : 'Your person sent a little ping ♡').slice(0,500);
+  event.waitUntil(self.registration.showNotification(title,{
+    body,icon:'./icon-192.png',badge:'./favicon-32x32.png',
+    tag:data.ping_id ? 'ourworld-ping-'+data.ping_id : 'ourworld-new-ping',
+    data:{url:new URL('./',self.registration.scope).href}
+  }));
+});
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  const url=new URL('./',self.registration.scope).href;
+  event.waitUntil((async()=>{
+    const windows=await clients.matchAll({type:'window',includeUncontrolled:true});
+    const existing=windows.find(w=>w.url.startsWith(url));
+    if(existing){await existing.focus(); return;}
+    await clients.openWindow(url);
+  })());
 });
