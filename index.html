@@ -52,6 +52,17 @@ footer{text-align:center;color:#a18d94;font-size:11px;margin-top:28px}
 /* Phase 2 additions; original palette, layout and navigation are unchanged. */
 .account-card{margin:0 0 18px}.account-card h3{margin-bottom:8px}.account-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.account-row>*{flex:1}.account-row button{flex:0 0 auto}.account-hint{font-size:12px;color:var(--muted);line-height:1.6}.account-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.hidden{display:none!important}.invite-code{word-break:break-all;font-weight:750;letter-spacing:1px;background:#f8edf0;padding:12px;border-radius:13px}.activity-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}.activity-item small{display:block;color:var(--muted);margin-top:4px}.cloud-state{font-size:11px;color:#806572;margin-top:6px}.cloud-state strong{color:var(--deep)}
 @media(max-width:520px){.account-row{display:block}.account-row>*{width:100%;margin-top:8px}.account-actions .btn{flex:1}}
+
+/* Our Widget history: additive styles, original colour system unchanged. */
+.widget-history{max-height:580px;overflow-y:auto;display:flex;flex-direction:column;gap:13px;padding:10px 3px;scroll-behavior:smooth}
+.widget-entry{max-width:86%;border-radius:18px;padding:13px 15px;border:1px solid var(--line);background:#fff;align-self:flex-start;min-width:140px;overflow-wrap:anywhere}
+.widget-entry.mine{align-self:flex-end;background:#f7e5eb;border-color:#ebd4dd}
+.widget-entry .meta{font-size:10px;color:#977b86;margin-bottom:8px;font-weight:650}
+.widget-entry p{margin:0;font-size:14px;white-space:pre-wrap;line-height:1.55}
+.widget-entry img{display:block;width:100%;max-width:360px;max-height:350px;object-fit:contain;border-radius:12px;background:#fff;cursor:pointer}
+.widget-history-empty{color:var(--muted);text-align:center;font-size:12px;padding:25px 10px}
+.widget-history-status{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:520px){.widget-entry{max-width:94%}}
 </style>
 </head>
 <body>
@@ -123,12 +134,15 @@ footer{text-align:center;color:#a18d94;font-size:11px;margin-top:28px}
 <section class="section" id="widget">
  <div class="card"><div class="cardhead"><div><h3>Make her a little something ♡</h3><div class="sub">Write, draw or send a photo for your shared widget.</div></div></div>
  <label class="sub" for="noteText">Your handwritten-style note</label><textarea class="field" id="noteText" placeholder="Write something she can keep close..."></textarea>
- <div class="actions"><button class="btn secondary" id="updateNote">Update note preview</button></div>
+ <div class="actions"><button class="btn secondary" id="updateNote">Send note ♡</button></div>
  <div style="margin-top:22px"><div class="cardhead"><div><h3>Draw a little picture</h3><div class="sub">Use your mouse or finger.</div></div><button class="btn light" id="clearCanvas">Clear</button></div>
  <div class="canvas-wrap"><canvas id="drawCanvas" width="900" height="520"></canvas></div>
- <div class="actions"><button class="btn secondary" id="pinkPen">♡ Pink pen</button><button class="btn light" id="darkPen">Dark pen</button><button class="btn" id="saveDrawing">Save drawing</button></div></div>
- <div style="margin-top:22px"><label class="sub" for="photoInput">Or choose a photo</label><input class="field" id="photoInput" type="file" accept="image/*"><img class="preview" id="photoPreview" alt="Your selected photo preview"><div class="actions"><button class="btn secondary" id="sharePhoto">Share photo ♡</button></div><p class="sub" id="photoStatus">Choose a photo to preview it; share it when paired.</p></div>
- <p class="notice" style="margin-top:18px">Paired accounts share notes, drawings and photos. Changes to the same item replace its previous version. Native iPhone home-screen widgets are planned for a later phase.</p>
+ <div class="actions"><button class="btn secondary" id="pinkPen">♡ Pink pen</button><button class="btn light" id="darkPen">Dark pen</button><button class="btn" id="saveDrawing">Send drawing ♡</button></div></div>
+ <div style="margin-top:22px"><label class="sub" for="photoInput">Or choose a photo</label><input class="field" id="photoInput" type="file" accept="image/*"><img class="preview" id="photoPreview" alt="Your selected photo preview"><div class="actions"><button class="btn secondary" id="sharePhoto">Send photo ♡</button></div><p class="sub" id="photoStatus">Choose a photo to preview it; share it when paired.</p></div>
+ <p class="notice" style="margin-top:18px">When paired, use Send to deliver a note, drawing or photo to your person. Each new item is kept in your private history and may send an iPhone notification if the recipient has enabled push alerts.</p>
+  <div class="card" style="margin-top:20px;padding:18px"><div class="cardhead"><div><h3>Our little history ♡</h3><div class="sub">Notes, drawings and pictures we've sent each other.</div></div></div>
+  <div class="widget-history" id="widgetHistory" aria-live="polite"><div class="widget-history-empty">Sign in and pair to see your shared history ♡</div></div>
+  <div class="widget-history-status" id="widgetHistoryStatus">Messages are private to your couple space.</div></div>
  </div>
 </section>
 <section class="section" id="memories">
@@ -153,13 +167,13 @@ function showTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 document.querySelectorAll('[data-ping]').forEach(b=>b.addEventListener('click',()=>window.OW?.paired ? window.OW.sendPing(b.dataset.ping) : toast('Ping preview: “'+b.dataset.ping+'”')));
 document.getElementById('sendPing').addEventListener('click',()=>{let v=document.getElementById('customPing').value.trim();if(!v)return toast('Write a little message first ♡');window.OW?.paired ? window.OW.sendPing(v) : toast('Ping preview: “'+v+'”')});
-document.getElementById('updateNote').addEventListener('click',()=>{let v=document.getElementById('noteText').value.trim();if(!v)return toast('Write a little note first ♡');document.getElementById('homeNote').textContent=v;if(window.OW?.paired){window.OW.saveState('note',v)}else if(putSaved('note',v))toast('Your note was saved on this device ♡')});
+document.getElementById('updateNote').addEventListener('click',()=>{let v=document.getElementById('noteText').value.trim();if(!v)return toast('Write a little note first ♡');document.getElementById('homeNote').textContent=v;if(window.OW?.paired){window.OW.sendWidgetNote(v)}else if(putSaved('note',v))toast('Your note was saved on this device ♡')});
 const savedNote=getSaved('note');if(savedNote){document.getElementById('homeNote').textContent=savedNote;document.getElementById('noteText').value=savedNote}
 
 const canvas=document.getElementById('drawCanvas'),ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.lineWidth=9;ctx.lineCap='round';ctx.strokeStyle='#b8758c';let drawing=false,last=null;
 function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
 canvas.addEventListener('pointerdown',e=>{drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});canvas.addEventListener('pointerup',()=>drawing=false);canvas.addEventListener('pointercancel',()=>drawing=false);
-document.getElementById('pinkPen').onclick=()=>{ctx.strokeStyle='#b8758c';toast('Pink pen selected ♡')};document.getElementById('darkPen').onclick=()=>{ctx.strokeStyle='#49363f';toast('Dark pen selected')};document.getElementById('clearCanvas').onclick=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);toast('Canvas cleared')};document.getElementById('saveDrawing').onclick=()=>{const d=canvas.toDataURL('image/png');if(window.OW?.paired){window.OW.saveState('drawing',d)}else if(putSaved('drawing',d))toast('Drawing saved on this device ♡')};
+document.getElementById('pinkPen').onclick=()=>{ctx.strokeStyle='#b8758c';toast('Pink pen selected ♡')};document.getElementById('darkPen').onclick=()=>{ctx.strokeStyle='#49363f';toast('Dark pen selected')};document.getElementById('clearCanvas').onclick=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);toast('Canvas cleared')};document.getElementById('saveDrawing').onclick=()=>{const d=canvas.toDataURL('image/png');if(window.OW?.paired){window.OW.sendWidgetDrawing(canvas)}else if(putSaved('drawing',d))toast('Drawing saved on this device ♡')};
 const savedDrawing=getSaved('drawing');if(savedDrawing){const restoredDrawing=new Image();restoredDrawing.onload=()=>ctx.drawImage(restoredDrawing,0,0,canvas.width,canvas.height);restoredDrawing.src=savedDrawing}
 
 document.getElementById('photoInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=document.getElementById('photoPreview');img.src=URL.createObjectURL(f);img.style.display='block';toast('Photo preview ready ♡')});
@@ -190,7 +204,7 @@ const OW_CONFIG = {
   const el = id => document.getElementById(id);
   const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(OW_CONFIG.url) &&
     (OW_CONFIG.publishableKey.startsWith('sb_publishable_') || OW_CONFIG.publishableKey.startsWith('eyJ'));
-  const OW = window.OW = { paired:false, sendPing, saveState };
+  const OW = window.OW = { paired:false, sendPing, saveState, sendWidgetNote, sendWidgetDrawing };
   if (!configured) return;
   if (!window.supabase?.createClient) { el('setupBox').textContent='Supabase library could not load. Check your internet connection.'; return; }
   // Keep the same Supabase storage key across releases, so existing sign-ins survive updates.
@@ -203,6 +217,7 @@ const OW_CONFIG = {
     }
   });
   let user = null, pairId = null, channel = null, lastInvite = '', lastPhotoObjectURL = '', reloadTimer = null, drawVersion = '';
+  let widgetRenderId=0, widgetUrls=[];
   el('setupBox').classList.add('hidden');
   const toggle = (id, shown) => el(id).classList.toggle('hidden', !shown);
   const setStatus = msg => { el('accountStatus').textContent=msg; };
@@ -260,7 +275,7 @@ const OW_CONFIG = {
     }else if(Notification.permission==='denied')pushInfo('Notifications blocked. Open iPhone Settings → Notifications → OurWorld.');
     else pushInfo('Tap Enable notifications and choose Allow to receive pings when the app is closed.');
   }
-  async function notifyPartner(pingId){
+  async function notifyPartner(id,kind="ping"){
     // Sending is authenticated and the server checks the ping sender and couple membership.
     // Failures here never undo the actual ping, which is already saved in the database.
     const {data:{session}}=await client.auth.getSession();
@@ -268,9 +283,9 @@ const OW_CONFIG = {
     try {
       const response=await fetch(OW_CONFIG.url+'/functions/v1/ourworld-push',{
         method:'POST',headers:{'Content-Type':'application/json','apikey':OW_CONFIG.publishableKey,'Authorization':'Bearer '+session.access_token},
-        body:JSON.stringify({ping_id:pingId})
+        body:JSON.stringify(kind==="widget" ? {widget_id:id} : {ping_id:id})
       });
-      if(!response.ok){console.warn('OurWorld push delivery request failed',response.status);toast('Ping saved ♡ Push notification might be unavailable.');}
+      if(!response.ok){console.warn('OurWorld push delivery request failed',response.status);toast('Sent ♡ Push notification might be unavailable.');}
     }catch(e){console.warn('OurWorld push delivery unavailable',e);}
   }
 
@@ -284,6 +299,10 @@ const OW_CONFIG = {
     ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
     el('photoStatus').textContent='Choose a photo to preview it; share it when paired.';
     drawVersion='';
+    widgetRenderId++;
+    widgetUrls.forEach(u=>URL.revokeObjectURL(u));widgetUrls=[];
+    el('widgetHistory').replaceChildren();el('widgetHistory').textContent='Sign in and pair to see your shared history ♡';
+    el('widgetHistoryStatus').textContent='Messages are private to your couple space.';
   }
   async function stopChannel() { if(channel){const old=channel;channel=null;await client.removeChannel(old)} }
   async function refreshAuth() {
@@ -315,21 +334,25 @@ const OW_CONFIG = {
     channel=client.channel('ourworld-'+id)
       .on('postgres_changes',{event:'*',schema:'public',table:'ourworld_state',filter:'pair_id=eq.'+id},()=>queueReload())
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'ourworld_pings',filter:'pair_id=eq.'+id},()=>queueReload())
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'ourworld_widget_items',filter:'pair_id=eq.'+id},()=>queueReload())
       .subscribe(status=>syncStatus(status==='SUBSCRIBED'?'Live sync connected ♡':status==='CHANNEL_ERROR'?'Live sync disconnected · reopen the app to retry':status==='TIMED_OUT'?'Sync timed out · reopen the app to retry':'Connecting to live updates…'));
   }
   function queueReload(){clearTimeout(reloadTimer);reloadTimer=setTimeout(()=>reloadAll().catch(showError),220)}
   async function reloadAll(){
     if(!pairId || !user)return;
     const id=pairId;
-    const [stateResult,pingsResult]=await Promise.all([
+    const [stateResult,pingsResult,widgetResult]=await Promise.all([
       client.from('ourworld_state').select('kind,value,updated_at').eq('pair_id',id),
-      client.from('ourworld_pings').select('id,message,sender_id,created_at').eq('pair_id',id).order('created_at',{ascending:false}).limit(20)
+      client.from('ourworld_pings').select('id,message,sender_id,created_at').eq('pair_id',id).order('created_at',{ascending:false}).limit(20),
+      client.from('ourworld_widget_items').select('id,kind,text_content,storage_path,sender_id,created_at').eq('pair_id',id).order('created_at',{ascending:false}).limit(100)
     ]);
     if(stateResult.error)throw stateResult.error;
     if(pingsResult.error)throw pingsResult.error;
+    if(widgetResult.error)throw widgetResult.error;
     if(pairId!==id)return;
     for(const s of stateResult.data)await displayState(s);
     renderPings(pingsResult.data);
+    await renderWidgetHistory(widgetResult.data);
   }
   async function displayState(s){
     if(s.kind==='note') {el('homeNote').textContent=s.value; if(document.activeElement!==el('noteText'))el('noteText').value=s.value;}
@@ -365,6 +388,65 @@ const OW_CONFIG = {
     const {error}=await client.from('ourworld_state').upsert({pair_id:pairId,kind,value,updated_by:user.id},{onConflict:'pair_id,kind'});
     if(error){showError(error);return false;}
     toast('Shared with your person ♡');queueReload();return true;
+  }
+  // Dedicated append-only shared history. The previous single-item previews remain available.
+  async function insertWidget(kind,textContent=null,storagePath=null){
+    if(!OW.paired)return toast('Pair your accounts first ♡');
+    const {data,error}=await client.from('ourworld_widget_items').insert({
+      pair_id:pairId,sender_id:user.id,kind,text_content:textContent,storage_path:storagePath
+    }).select('id').single();
+    if(error){showError(error);return false;}
+    toast(kind==='note'?'Note sent ♡':kind==='drawing'?'Drawing sent ♡':'Photo sent ♡');
+    queueReload();
+    notifyPartner(data.id,'widget');
+    return true;
+  }
+  async function sendWidgetNote(note){
+    const message=note.trim();
+    if(!message)return toast('Write a note first ♡');
+    if(message.length>4000)return toast('Please keep your note under 4000 characters ♡');
+    const ok=await insertWidget('note',message);
+    if(ok){el('homeNote').textContent=message;el('noteText').value='';}
+  }
+  async function sendWidgetDrawing(c){
+    if(!OW.paired)return toast('Pair your accounts first ♡');
+    const button=el('saveDrawing');button.disabled=true;
+    try{
+      const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+      if(!blob||blob.size>5*1024*1024)throw new Error('Drawing is too large; try a simpler drawing ♡');
+      const path=pairId+'/widget/'+crypto.randomUUID()+'.png';
+      const {error}=await client.storage.from('ourworld-photos').upload(path,blob,{contentType:'image/png',upsert:false});
+      if(error)throw error;
+      await insertWidget('drawing',null,path);
+    }catch(e){showError(e)}finally{button.disabled=false;}
+  }
+  async function renderWidgetHistory(items){
+    const root=el('widgetHistory');
+    const stamp=++widgetRenderId, currentPair=pairId;
+    widgetUrls.forEach(u=>URL.revokeObjectURL(u));widgetUrls=[];
+    root.replaceChildren();
+    if(!items?.length){root.className='widget-history';root.textContent='No notes, drawings or photos yet. Send the first little something ♡';return;}
+    const ordered=[...items].reverse();
+    const latestNote=items.find(x=>x.kind==='note');
+    if(latestNote)el('homeNote').textContent=latestNote.text_content;
+    for(const item of ordered){
+      if(stamp!==widgetRenderId||currentPair!==pairId)return;
+      const bubble=document.createElement('article');bubble.className='widget-entry'+(item.sender_id===user.id?' mine':'');
+      const meta=document.createElement('div');meta.className='meta';meta.textContent=(item.sender_id===user.id?'You':'Your person')+' · '+new Date(item.created_at).toLocaleString();
+      bubble.append(meta);
+      if(item.kind==='note'){
+        const p=document.createElement('p');p.textContent=item.text_content||'';bubble.append(p);
+      }else{
+        const img=document.createElement('img');img.alt=item.kind==='drawing'?'Shared drawing':'Shared photo';img.loading='lazy';
+        const {data,error}=await client.storage.from('ourworld-photos').download(item.storage_path);
+        if(stamp!==widgetRenderId||currentPair!==pairId)return;
+        if(error){const p=document.createElement('p');p.textContent='Unable to load '+item.kind+': '+error.message;bubble.append(p);}
+        else{const blobURL=URL.createObjectURL(data);widgetUrls.push(blobURL);img.src=blobURL;img.addEventListener('click',()=>window.open(blobURL,'_blank'));bubble.append(img);}
+      }
+      root.append(bubble);
+    }
+    el('widgetHistoryStatus').textContent='Showing the latest '+items.length+' items ♡';
+    root.scrollTop=root.scrollHeight;
   }
   async function sendPing(message){
     if(!OW.paired)return toast('Pair your accounts first ♡');
@@ -421,7 +503,7 @@ const OW_CONFIG = {
       if(!blob || blob.size>5*1024*1024)throw new Error('This photo is too large to upload');
       const path=pairId+'/'+crypto.randomUUID()+'.jpg';
       const {error}=await client.storage.from('ourworld-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;
-      const linked=await saveState('photo',path);if(linked)el('photoStatus').textContent='Photo uploaded privately ♡';else el('photoStatus').textContent='Photo uploaded, but could not be linked; please try again.';
+      const sent=await insertWidget('photo',null,path);el('photoStatus').textContent=sent?'Photo sent privately ♡':'Photo uploaded, but the message could not be saved. Please try again.';if(sent)el('photoInput').value='';
     }finally{bitmap.close()}
   });
   // Do not show the sign-in form before the saved session has been checked.
@@ -439,6 +521,7 @@ const OW_CONFIG = {
     if(['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT','TOKEN_REFRESHED','USER_UPDATED'].includes(event)) scheduleAuthRefresh();
   });
   resetSharedUI();scheduleAuthRefresh();
+  if(new URLSearchParams(location.search).get('tab')==='widget')showTab('widget');
   window.addEventListener('focus',()=>{
     scheduleAuthRefresh();
     if(OW.paired)reloadAll().catch(showError);
