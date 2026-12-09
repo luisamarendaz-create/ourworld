@@ -1,6 +1,6 @@
 // OurWorld service worker v2: fresh app HTML first, cached copy only if offline.
 // Authentication tokens and Supabase requests must never be cached here.
-const CACHE_NAME = 'ourworld-shell-v4-widget-history';
+const CACHE_NAME = 'ourworld-shell-v5-lf-icon';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './apple-touch-icon.png',
   './icon-192.png', './icon-512.png', './favicon-32x32.png', './favicon-16x16.png'
