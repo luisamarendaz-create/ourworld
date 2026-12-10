@@ -149,6 +149,26 @@ body{background:linear-gradient(160deg,#f5cbe2 0%,#fce8ef 43%,#fff0ec 75%,#f9dbe
 .daily-partner-answer.unlocked::before{content:'Your person answered ♡';display:block;font-size:10px;text-transform:uppercase;font-weight:800;letter-spacing:1px;color:#97566f;margin-bottom:6px}
 .daily-help{font-size:11px;color:#927182;margin:11px 0 0;line-height:1.5}
 @media(max-width:520px){.daily-question-panel{padding:14px}.daily-question-text{font-size:20px}}
+
+/* MEMORIES — dreamy pastel pixel scrapbook, shared album library */
+#homeHero[hidden]{display:none!important}
+.albums-panel{background:linear-gradient(145deg,#fff5f9,#ffe7f0 65%,#fff0e8);padding:clamp(17px,3vw,30px);border:2px solid #ebb1c7;border-radius:23px;box-shadow:0 9px 0 #d78fa944,0 16px 36px #8f3f6620;position:relative;overflow:hidden}
+.albums-panel:before{content:'✧  .  ♡  ✧';position:absolute;right:15px;top:8px;color:#d48ba6;font-size:13px;letter-spacing:4px;pointer-events:none}
+.albums-title,.album-detail-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:15px}
+.albums-title h2,.album-detail-heading h3{font:700 clamp(31px,5vw,47px)/1.12 Georgia,serif;margin:5px 0 6px;color:#792d4e}
+.albums-title p,.album-detail-heading p{margin:0;color:#94697d;font-size:13px}
+.album-eyebrow{font-size:10px;letter-spacing:2px;color:#ac5579;font-weight:850}
+.album-pixel-heart{display:grid;place-items:center;flex-shrink:0;width:58px;height:58px;background:#ffe0eb;color:#b84c78;border:3px solid #dd88a8;box-shadow:5px 5px 0 #eab8c9;font-size:30px;clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px)}
+.albums-sharing{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#fffafd;border:1px solid #f0c4d5;padding:13px;border-radius:13px;margin:0 0 17px;color:#8b4765;font-size:12px}.albums-sharing span{width:100%;margin-left:20px;color:#997487;font-size:11px}
+.albums-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.album-tile{padding:0;border:2px solid #e8adbf;border-radius:13px;background:#fffafc;text-align:left;overflow:hidden;cursor:pointer;box-shadow:3px 4px 0 #c97f9a50;min-width:0;color:inherit}.album-tile:focus-visible,.album-create:focus-visible{outline:3px solid #a64973;outline-offset:3px}
+.album-cover{height:clamp(110px,18vw,195px);background:linear-gradient(135deg,var(--cover-color,#f8d8e7),#ffeff3);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.album-cover img{width:100%;height:100%;object-fit:cover}.album-cover .placeholder{font-size:43px;filter:drop-shadow(3px 4px #ffffff90)}.album-cover:after{content:'✧';position:absolute;top:8px;right:11px;color:#b9597c;font-size:18px;text-shadow:1px 1px #fff}
+.album-tile-info{padding:11px 12px;display:flex;flex-direction:column;gap:3px}.album-tile-info strong{font-size:14px;color:#7b3855}.album-tile-info small{font-size:11px;color:#916b7c;line-height:1.35}
+.album-create{width:100%;display:flex;align-items:center;flex-direction:column;gap:4px;margin-top:17px;padding:16px;border:2px dashed #cd86a4;background:#fff9fc;border-radius:14px;color:#8b4667;cursor:pointer;font:inherit}.album-create span{font-size:22px}.album-create strong{font-size:14px}.album-create small{font-size:11px}
+.album-feedback{font-size:11px;color:#956e80;line-height:1.5;margin:12px 0 0}.album-detail{margin-top:18px;padding-top:16px;border-top:2px dashed #e7afc6}.album-back{background:#fff7fb;border:1px solid #dfacc2;border-radius:9px;color:#8f4267;padding:9px 13px;cursor:pointer;margin-bottom:14px;font-weight:750}.album-upload-box{background:#fffafc;border:1px solid #f0bed1;border-radius:13px;padding:15px;display:grid;gap:10px}.album-upload-box label{font-size:12px;color:#854767;font-weight:750}.album-upload-box .btn{justify-self:start}.album-caption-label{margin-top:4px}
+.album-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:17px}.album-photo{border:2px solid #f1d1db;border-radius:9px;padding:0;overflow:hidden;background:#fff;aspect-ratio:1;cursor:pointer}.album-photo img{width:100%;height:100%;object-fit:cover;display:block}.album-photo-empty{grid-column:1/-1;text-align:center;background:#fff9fc;border:2px dashed #edbbce;border-radius:12px;color:#91687d;padding:28px 15px;font-size:13px;line-height:1.6}
+.album-lightbox{max-width:min(93vw,850px);max-height:89vh;padding:15px;border:2px solid #e69fba;border-radius:14px;background:#fff8fb;box-shadow:0 20px 60px #30182566}.album-lightbox::backdrop{background:#351524bd}.album-lightbox img{display:block;max-width:100%;max-height:70vh;object-fit:contain;margin:auto}.album-lightbox p{text-align:center;color:#7b445e;font-size:13px;margin:10px 0 0}.album-lightbox-close{display:block;margin-left:auto;margin-bottom:7px;border:none;background:#f6d7e4;color:#7a3855;border-radius:7px;padding:7px 12px;cursor:pointer}
+@media(min-width:750px){.albums-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:420px){.albums-panel{padding:14px}.albums-grid{gap:9px}.album-cover{height:112px}.album-tile-info strong{font-size:12px}.album-tile-info small{font-size:10px}.album-photo{border-width:1px}}
 </style>
 </head>
 <body>
@@ -177,7 +197,7 @@ body{background:linear-gradient(160deg,#f5cbe2 0%,#fce8ef 43%,#fff0ec 75%,#f9dbe
   <div id="signedInBox" class="hidden"><div class="account-actions"><button class="btn light" id="signOut">Sign out</button></div></div>
   </div>
 </details>
-<section class="hero dream-hero" aria-label="OurWorld relationship countdowns">
+<section class="hero dream-hero" id="homeHero" aria-label="OurWorld relationship countdowns">
   <div class="dream-art" role="img" aria-label="Pixel-art L and F necklaces beneath a heart, pink sunset sky, cherry blossom tree and two cats"></div>
   <div class="dream-intro">
     <div class="eyebrow">♡ A LITTLE PLACE FOR US ♡</div>
@@ -275,7 +295,20 @@ body{background:linear-gradient(160deg,#f5cbe2 0%,#fce8ef 43%,#fff0ec 75%,#f9dbe
  </div>
 </section>
 <section class="section" id="memories">
- <div class="card"><h3>Our memories ♡</h3><p class="sub">A little scrapbook for your favourite moments.</p><div class="memorylist" style="margin-top:18px"><div class="memory"><b>First hello</b><p>The beginning of something lovely.</p></div><div class="memory"><b>Favourite visit</b><p>Save a moment you wish you could relive.</p></div><div class="memory"><b>Next chapter</b><p>More memories waiting to happen.</p></div></div><p class="notice" style="margin-top:18px">We'll make this a shared, editable timeline in a later build.</p></div>
+ <div class="albums-panel">
+  <div class="albums-title"><div><div class="album-eyebrow">✦ OUR LITTLE PHOTO BOOK ✦</div><h2>Our Memories ♡</h2><p>Every chapter of us, kept together.</p></div><div class="album-pixel-heart" aria-hidden="true">♥</div></div>
+  <div class="albums-sharing">♡ <strong>Our shared photo library</strong><span>Just the two of us, collecting our favorite moments.</span></div>
+  <div id="albumsGrid" class="albums-grid" aria-live="polite"></div>
+  <button class="album-create" id="createAlbum" type="button"><span aria-hidden="true">✧</span><strong>Create a new album</strong><small>Give your next chapter its own name ♡</small></button>
+  <p class="album-feedback" id="albumsStatus" role="status">Sign in and connect your private space to save memories together ♡</p>
+  <div id="albumDetail" class="album-detail hidden">
+   <button class="album-back" id="albumBack" type="button">← All our albums</button>
+   <div class="album-detail-heading"><div><div class="album-eyebrow">♡ A CHAPTER OF OUR STORY ♡</div><h3 id="albumDetailTitle"></h3><p id="albumDetailSubtitle"></p></div><div class="album-pixel-heart" aria-hidden="true">✿</div></div>
+   <div class="album-upload-box"><label for="albumPhotoInput">Add pictures to this chapter ♡</label><input class="field" id="albumPhotoInput" type="file" accept="image/*" multiple><label class="album-caption-label" for="albumCaption">A little caption (optional)</label><input class="field" id="albumCaption" type="text" maxlength="240" placeholder="One moment I never want to forget…"><button class="btn" id="albumUpload" type="button">♡ Add photos</button><p class="album-feedback" id="albumUploadStatus" role="status">Choose photos from your phone; both of you will see them here.</p></div>
+   <div id="albumPhotos" class="album-photos" aria-live="polite"></div>
+  </div>
+ </div>
+ <dialog id="albumLightbox" class="album-lightbox"><button id="albumLightboxClose" class="album-lightbox-close" aria-label="Close photo" type="button">✕</button><img id="albumLightboxImage" alt="Our shared memory"><p id="albumLightboxCaption"></p></dialog>
 </section>
 <section class="section" id="dates">
  <div class="card"><h3>Our dates & dreams ✈</h3><p class="sub">Count down to the next hug, trip or special day.</p><div style="margin-top:18px"><label class="sub" for="eventName">What's the occasion?</label><input class="field" id="eventName" placeholder="Our next visit"><div style="height:10px"></div><label class="sub" for="eventDate">When?</label><input class="field" id="eventDate" type="date"><div class="actions"><button class="btn" id="saveDate">Save date</button></div><p id="dateResult" class="sub"></p></div><p class="notice" style="margin-top:18px">Shared dates sync after pairing. The most recently saved date is shown on both devices.</p></div>
@@ -292,7 +325,7 @@ function getSaved(key){try{return localStorage.getItem(STORAGE_PREFIX+key)}catch
 function putSaved(key,value){try{localStorage.setItem(STORAGE_PREFIX+key,value);return true}catch(e){toast('Could not save on this device. Check browser storage ♡');return false}}
 
 function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2600)}
-function showTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===name));window.scrollTo({top:0,behavior:'smooth'})}
+function showTab(name){document.getElementById('homeHero').hidden=name!=='home';document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===name));window.scrollTo({top:0,behavior:'instant'})}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 document.querySelectorAll('[data-ping]').forEach(b=>b.addEventListener('click',()=>window.OW?.paired ? window.OW.sendPing(b.dataset.ping) : toast('Ping preview: “'+b.dataset.ping+'”')));
 document.getElementById('sendPing').addEventListener('click',()=>{let v=document.getElementById('customPing').value.trim();if(!v)return toast('Write a little message first ♡');window.OW?.paired ? window.OW.sendPing(v) : toast('Ping preview: “'+v+'”')});
@@ -504,7 +537,7 @@ const OW_CONFIG = {
     if(error) throw error;
     const current=data.session?.user ?? null;
     const changed = user?.id !== current?.id;
-    if(changed) { await stopChannel(); pairId=null; OW.paired=false; lastInvite=''; toggle('inviteOutput',false); resetSharedUI(); }
+    if(changed) { await stopChannel(); pairId=null; OW.paired=false; lastInvite=''; toggle('inviteOutput',false); resetSharedUI();albumReset(); }
     user=current;
     toggle('authBox',!user);toggle('signedInBox',!!user);
     if(!user){el('accountDetails').open=true;toggle('pairBox',false);toggle('connectedBox',false);toggle('pushBox',false);setStatus('Sign in to create your private space');return;}
@@ -518,7 +551,7 @@ const OW_CONFIG = {
     if(!pid){el('accountDetails').open=true;dailyReset();toggle('pushBox',false);syncStatus('Waiting for private pairing');return;}
     el('accountDetails').open=false;
     setStatus('Connected with your person ♡ · Tap for settings');
-    if(different){resetSharedUI();await reloadAll();await subscribe();}
+    if(different){resetSharedUI();albumReset();await reloadAll();await subscribe();} if(different || !albumData.length)loadAlbums().catch(console.warn);
     updatePushUI().catch(e=>console.warn("OurWorld push subscription restore:",e));
   }
   async function subscribe(){
@@ -528,6 +561,8 @@ const OW_CONFIG = {
       .on('postgres_changes',{event:'*',schema:'public',table:'ourworld_state',filter:'pair_id=eq.'+id},()=>queueReload())
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'ourworld_pings',filter:'pair_id=eq.'+id},()=>queueReload())
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'ourworld_widget_items',filter:'pair_id=eq.'+id},()=>queueReload())
+      .on('postgres_changes',{event:'*',schema:'public',table:'ourworld_albums',filter:'pair_id=eq.'+id},()=>loadAlbums().catch(console.warn))
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'ourworld_album_photos',filter:'pair_id=eq.'+id},()=>loadAlbums().catch(console.warn))
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'ourworld_daily_answers',filter:'pair_id=eq.'+id},()=>loadDailyQuestion().catch(console.warn))
       .subscribe(status=>syncStatus(status==='SUBSCRIBED'?'Live sync connected ♡':status==='CHANNEL_ERROR'?'Live sync disconnected · reopen the app to retry':status==='TIMED_OUT'?'Sync timed out · reopen the app to retry':'Connecting to live updates…'));
   }
@@ -652,6 +687,118 @@ const OW_CONFIG = {
     // Let the server deliver Web Push even if the recipient has closed the app.
     await notifyPartner(data.id);
   }
+  // Shared memories: existing private bucket, new album/album-photo tables.
+  const fixedAlbums=[
+    ['first-hello','First Hello','Where our story began','💌','#f9dbe9'],
+    ['first-trip','First Trip','Our adventures together','✈️','#e5dff1'],
+    ['our-favorite-pictures','Our Favorite Pictures','The pictures we love most','📸','#f9e4de'],
+    ['across-the-distance','Across the Distance','Little moments while apart','🌍','#deebf3'],
+    ['special-days','Special Days','Days worth celebrating','🎂','#f8e5d5'],
+    ['just-us','Just Us','Everyday little memories','🤍','#eee1ea']
+  ];
+  let albumCurrent=null,albumData=[],photoData=[],albumUrls=[],albumRender=0,albumsBusy=false;
+  const alb=id=>document.getElementById(id);
+  function albumCleanUrls(){albumUrls.forEach(u=>URL.revokeObjectURL(u));albumUrls=[];}
+  function albumReset(){albumCurrent=null;albumData=[];photoData=[];albumRender++;albumCleanUrls();alb('albumDetail').classList.add('hidden');alb('albumsGrid').replaceChildren();alb('albumsStatus').textContent='Sign in and connect your private space to save memories together ♡';}
+  async function ensureFixedAlbums(id){
+    // Idempotent: two phones may initialize at the same time.
+    const {error}=await client.from('ourworld_albums').upsert(fixedAlbums.map(([slug,title,description,emoji])=>({pair_id:id,slug,title,description,emoji,is_default:true})),{onConflict:'pair_id,slug',ignoreDuplicates:true});
+    if(error)throw error;
+  }
+  async function albumImage(path,stamp,img){
+    const {data,error}=await client.storage.from('ourworld-photos').download(path);
+    if(error)throw error;
+    if(stamp!==albumRender)return;
+    const u=URL.createObjectURL(data);albumUrls.push(u);img.src=u;
+  }
+  async function loadAlbums(){
+    const id=pairId,stamp=++albumRender;albumCleanUrls();
+    if(!id||!user){albumReset();return;}
+    alb('albumsStatus').textContent='Loading our chapters ♡';
+    try{
+      await ensureFixedAlbums(id);
+      const [a,p]=await Promise.all([
+        client.from('ourworld_albums').select('id,slug,title,description,emoji,is_default,created_at').eq('pair_id',id).order('created_at',{ascending:true}),
+        client.from('ourworld_album_photos').select('id,album_id,storage_path,caption,uploaded_by,created_at').eq('pair_id',id).order('created_at',{ascending:false}).limit(500)
+      ]);
+      if(a.error)throw a.error;if(p.error)throw p.error;
+      if(id!==pairId||stamp!==albumRender)return;
+      albumData=a.data||[];photoData=p.data||[];
+      const ordered=[...albumData].sort((x,y)=>{
+        const ax=fixedAlbums.findIndex(v=>v[0]===x.slug),ay=fixedAlbums.findIndex(v=>v[0]===y.slug);
+        return (ax<0?999:ax)-(ay<0?999:ay);
+      });
+      const grid=alb('albumsGrid');grid.replaceChildren();
+      for(const item of ordered){
+        const count=photoData.filter(p=>p.album_id===item.id);
+        const tile=document.createElement('button');tile.type='button';tile.className='album-tile';
+        const cover=document.createElement('div');cover.className='album-cover';
+        cover.style.setProperty('--cover-color',fixedAlbums.find(x=>x[0]===item.slug)?.[4]||'#f7dce9');
+        if(count.length){const pic=document.createElement('img');pic.alt='Album cover for '+item.title;pic.loading='lazy';cover.append(pic);albumImage(count[0].storage_path,stamp,pic).catch(()=>{pic.remove();const symbol=document.createElement('span');symbol.className='placeholder';symbol.textContent=item.emoji||'📷';cover.append(symbol)})}
+        else{const symbol=document.createElement('span');symbol.className='placeholder';symbol.textContent=item.emoji||'📷';cover.append(symbol)}
+        const info=document.createElement('div');info.className='album-tile-info';const title=document.createElement('strong');title.textContent=item.title;const desc=document.createElement('small');desc.textContent=(item.description||'Our own little chapter')+' · '+count.length+' photo'+(count.length===1?'':'s');info.append(title,desc);tile.append(cover,info);
+        tile.onclick=()=>openAlbum(item.id);grid.append(tile);
+      }
+      alb('albumsStatus').textContent='Shared with your person ♡ '+albumData.length+' albums · '+photoData.length+' pictures';
+      if(albumCurrent)openAlbum(albumCurrent,true);
+    }catch(e){alb('albumsStatus').textContent='Albums unavailable: '+(e.message||String(e))+' · Run the Memories SQL setup first.';}
+  }
+  async function openAlbum(id,quiet=false){
+    const item=albumData.find(a=>a.id===id);if(!item)return;
+    albumCurrent=id;alb('albumDetailTitle').textContent=(item.emoji||'♡')+' '+item.title;alb('albumDetailSubtitle').textContent=item.description||'Our favorite moments together';alb('albumDetail').classList.remove('hidden');
+    const root=alb('albumPhotos');root.replaceChildren();const photos=photoData.filter(p=>p.album_id===id);
+    if(!photos.length){const empty=document.createElement('p');empty.className='album-photo-empty';empty.textContent='No photos in this chapter yet ♡ Add your first memory together.';root.append(empty)}
+    else for(const p of photos){
+      const thumb=document.createElement('button');thumb.type='button';thumb.className='album-photo';thumb.title=p.caption||'Open picture';const img=document.createElement('img');img.alt=p.caption||'Shared album photo';img.loading='lazy';thumb.append(img);root.append(thumb);
+      const stamp=albumRender;albumImage(p.storage_path,stamp,img).catch(()=>{thumb.textContent='Photo unavailable'});
+      thumb.onclick=async()=>{
+        const modal=alb('albumLightbox');const big=alb('albumLightboxImage');alb('albumLightboxCaption').textContent=p.caption||'A little moment of us ♡';
+        big.src=img.src||'';if(!big.src)return; if(!modal.open)modal.showModal();
+      };
+    }
+    if(!quiet)alb('albumDetail').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  alb('albumBack').onclick=()=>{albumCurrent=null;alb('albumDetail').classList.add('hidden');alb('albumsGrid').scrollIntoView({behavior:'smooth',block:'start'})};
+  alb('albumLightboxClose').onclick=()=>alb('albumLightbox').close();
+  alb('albumLightbox').onclick=e=>{if(e.target===alb('albumLightbox'))alb('albumLightbox').close()};
+  alb('createAlbum').onclick=async()=>{
+    if(!OW.paired)return toast('Connect your private couple space first ♡');
+    const raw=prompt('What should we call your new album? ♡');if(raw===null)return;
+    const title=raw.trim().replace(/\s+/g,' ').slice(0,65);if(!title)return toast('Give your album a name ♡');
+    const slug='custom-'+crypto.randomUUID();
+    const {error}=await client.from('ourworld_albums').insert({pair_id:pairId,slug,title,description:'A chapter of our story',emoji:'💕',created_by:user.id,is_default:false});
+    if(error)return toast('Could not create album: '+error.message);
+    toast('Our new album is ready ♡');await loadAlbums();
+  };
+  alb('albumUpload').onclick=async()=>{
+    if(albumsBusy)return;
+    if(!OW.paired||!albumCurrent)return toast('Open one of your shared albums first ♡');
+    const files=Array.from(alb('albumPhotoInput').files||[]);if(!files.length)return toast('Choose some photos first ♡');
+    if(files.length>15)return toast('Choose up to 15 photos at a time ♡');
+    const capturedPair=pairId,capturedAlbum=albumCurrent,caption=alb('albumCaption').value.trim().slice(0,240);
+    albumsBusy=true;alb('albumUpload').disabled=true;let done=0;
+    try{
+      for(const file of files){
+        if(capturedPair!==pairId)throw new Error('Your account changed; please reopen the album.');
+        if(!file.type.startsWith('image/'))throw new Error('Only image files are supported');
+        alb('albumUploadStatus').textContent='Saving photo '+(done+1)+' of '+files.length+' ♡';
+        const bitmap=await createImageBitmap(file);
+        let blob;
+        try{
+          const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);
+          blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.78));
+        }finally{bitmap.close()}
+        if(!blob||blob.size>5*1024*1024)throw new Error('One photo is too big for our private storage');
+        const path=capturedPair+'/albums/'+capturedAlbum+'/'+crypto.randomUUID()+'.jpg';
+        const upload=await client.storage.from('ourworld-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(upload.error)throw upload.error;
+        const saved=await client.from('ourworld_album_photos').insert({pair_id:capturedPair,album_id:capturedAlbum,storage_path:path,caption,uploaded_by:user.id});
+        if(saved.error)throw new Error('Photo uploaded but album entry failed: '+saved.error.message);
+        done++;
+      }
+      alb('albumPhotoInput').value='';alb('albumCaption').value='';toast(done+' photo'+(done===1?'':'s')+' added ♡');alb('albumUploadStatus').textContent='All '+done+' pictures shared with your person ♡';await loadAlbums();
+    }catch(e){alb('albumUploadStatus').textContent='Added '+done+' picture(s). '+(e.message||String(e));}
+    finally{albumsBusy=false;alb('albumUpload').disabled=false}
+  };
   el('signUp').onclick=()=>lockButton('signUp',async()=>{
     const email=el('authEmail').value.trim(), password=el('authPassword').value;
     if(!email || password.length<8)return toast('Enter your email and a password of at least 8 characters');
@@ -720,12 +867,12 @@ const OW_CONFIG = {
   setInterval(()=>{if(OW.paired && dailyDerbyDay()!==dailyCurrentDay)loadDailyQuestion().catch(console.warn)},60000);
   window.addEventListener('focus',()=>{
     scheduleAuthRefresh();
-    if(OW.paired)reloadAll().catch(showError);
+    if(OW.paired){reloadAll().catch(showError);loadAlbums().catch(console.warn);}
   });
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden){
       scheduleAuthRefresh();
-      if(OW.paired)reloadAll().catch(showError);
+      if(OW.paired){reloadAll().catch(showError);loadAlbums().catch(console.warn);}
     }
   });
 })();
