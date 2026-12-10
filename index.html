@@ -196,8 +196,10 @@ body{background:linear-gradient(160deg,#f5cbe2 0%,#fce8ef 43%,#fff0ec 75%,#f9dbe
    <div class="pinggrid">
     <button class="ping" data-ping="Love ya! Just wanted you to know. ❤️"><span class="emoji">❤️</span><strong>Love ya!</strong><small>A little reminder</small></button>
     <button class="ping" data-ping="Have you had some water, baby? 💧"><span class="emoji">💧</span><strong>Drink some water</strong><small>Take care of yourself</small></button>
-    <button class="ping" data-ping="You’ve got this. I'm so proud of you! 🌷"><span class="emoji">🌷</span><strong>You've got this</strong><small>A little encouragement</small></button>
     <button class="ping" data-ping="Let me know when you're home safe, please. 🏡"><span class="emoji">🏡</span><strong>Home safe?</strong><small>A gentle check-in</small></button>
+  <button class="ping" data-ping="Stay safe, my love. I'm praying for you. 🙏"><span class="emoji" aria-hidden="true">🙏</span><strong>Stay safe</strong><small>I'm praying for you</small></button>
+  <button class="ping" data-ping="I miss you so much. Wish you were here. 🥺"><span class="emoji" aria-hidden="true">🥺</span><strong>I miss you</strong><small>Wish you were here</small></button>
+  <button class="ping" data-ping="Status: horny 4 u 😈"><span class="emoji" aria-hidden="true">😈</span><strong>Status: horny 4 u</strong><small>Just for you</small></button>
    </div>
    <div class="actions"><button class="btn" onclick="showTab('pings')">✧ Make a custom ping ♡</button></div>
   </div>
@@ -219,14 +221,16 @@ body{background:linear-gradient(160deg,#f5cbe2 0%,#fce8ef 43%,#fff0ec 75%,#f9dbe
    <div id="homeNote" hidden aria-hidden="true"></div>
   </div>
  </div>
- </section>
+</section>
 <section class="section" id="pings">
  <div class="card"><div class="cardhead"><div><h3>Send a little ping ♡</h3><div class="sub">Choose a quick message or write your own.</div></div></div>
  <div class="pinggrid">
   <button class="ping" data-ping="Love ya! Just wanted you to know. ❤️"><span class="emoji">❤️</span><strong>Love ya!</strong><small>Send a little love</small></button>
   <button class="ping" data-ping="Thinking of you. Hope your day is lovely. 🌸"><span class="emoji">🌸</span><strong>Thinking of you</strong><small>A surprise hello</small></button>
-  <button class="ping" data-ping="Don't forget to take a little break. ☕"><span class="emoji">☕</span><strong>Take a break</strong><small>A gentle reminder</small></button>
-  <button class="ping" data-ping="I'm here if you need me. ❤️"><span class="emoji">🫶</span><strong>I'm here</strong><small>Sending a hug</small></button>
+  <button class="ping" data-ping="I'm here for you, always. ❤️"><span class="emoji">🫶</span><strong>Here for you</strong><small>Sending a hug</small></button>
+  <button class="ping" data-ping="Stay safe, my love. I'm praying for you. 🙏"><span class="emoji" aria-hidden="true">🙏</span><strong>Stay safe</strong><small>I'm praying for you</small></button>
+  <button class="ping" data-ping="I miss you so much. Wish you were here. 🥺"><span class="emoji" aria-hidden="true">🥺</span><strong>I miss you</strong><small>Wish you were here</small></button>
+  <button class="ping" data-ping="Status: horny 4 u 😈"><span class="emoji" aria-hidden="true">😈</span><strong>Status: horny 4 u</strong><small>Just for you</small></button>
  </div>
  <div style="margin-top:20px"><label class="sub" for="customPing">Write your own message</label><textarea class="field" id="customPing" placeholder="A little reminder just for her..."></textarea><div class="actions"><button class="btn" id="sendPing">Send ping</button></div></div>
  <p class="notice" style="margin-top:16px">When connected, pings appear for your partner immediately while OurWorld is open. iPhone background push notifications are a future phase.</p>
@@ -234,15 +238,15 @@ body{background:linear-gradient(160deg,#f5cbe2 0%,#fce8ef 43%,#fff0ec 75%,#f9dbe
  </div>
 </section>
 <section class="section" id="widget">
- <div class="card"><div class="cardhead"><div><h3>Make her a little something ♡</h3><div class="sub">Write, draw or send a photo for your shared widget.</div></div></div>
- <label class="sub" for="noteText">Your handwritten-style note</label><textarea class="field" id="noteText" placeholder="Write something she can keep close..."></textarea>
- <div class="actions"><button class="btn secondary" id="updateNote">Send note ♡</button></div>
+ <div class="card"><div class="cardhead"><div><h3>Make your person a little something ♡</h3><div class="sub">Send a drawing or picture to brighten their day.</div></div></div>
+ <!-- Preserved as hidden compatibility elements for existing sync code and saved notes. -->
+ <div class="hidden" aria-hidden="true"><label class="sub" for="noteText">Archived note</label><textarea class="field" id="noteText" tabindex="-1"></textarea><button class="btn secondary" id="updateNote" type="button" tabindex="-1">Archived note action</button></div>
  <div style="margin-top:22px"><div class="cardhead"><div><h3>Draw a little picture</h3><div class="sub">Use your mouse or finger.</div></div><button class="btn light" id="clearCanvas">Clear</button></div>
  <div class="canvas-wrap"><canvas id="drawCanvas" width="900" height="520"></canvas></div>
  <div class="actions"><button class="btn secondary" id="pinkPen">♡ Pink pen</button><button class="btn light" id="darkPen">Dark pen</button><button class="btn" id="saveDrawing">Send drawing ♡</button></div></div>
  <div style="margin-top:22px"><label class="sub" for="photoInput">Or choose a photo</label><input class="field" id="photoInput" type="file" accept="image/*"><img class="preview" id="photoPreview" alt="Your selected photo preview"><div class="actions"><button class="btn secondary" id="sharePhoto">Send photo ♡</button></div><p class="sub" id="photoStatus">Choose a photo to preview it; share it when paired.</p></div>
- <p class="notice" style="margin-top:18px">When paired, use Send to deliver a note, drawing or photo to your person. Each new item is kept in your private history and may send an iPhone notification if the recipient has enabled push alerts.</p>
-  <div class="card" style="margin-top:20px;padding:18px"><div class="cardhead"><div><h3>Our little history ♡</h3><div class="sub">Notes, drawings and pictures we've sent each other.</div></div></div>
+ <p class="notice" style="margin-top:18px">Send a drawing or picture to your person. Each new item stays in your private history and may send an iPhone notification if the recipient has enabled push alerts. Older notes remain available in your history.</p>
+  <div class="card" style="margin-top:20px;padding:18px"><div class="cardhead"><div><h3>Our little history ♡</h3><div class="sub">Drawings and pictures we've shared, plus our older notes.</div></div></div>
   <div class="widget-history" id="widgetHistory" aria-live="polite"><div class="widget-history-empty">Sign in and pair to see your shared history ♡</div></div>
   <div class="widget-history-status" id="widgetHistoryStatus">Messages are private to your couple space.</div></div>
  </div>
@@ -269,7 +273,7 @@ function showTab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 document.querySelectorAll('[data-ping]').forEach(b=>b.addEventListener('click',()=>window.OW?.paired ? window.OW.sendPing(b.dataset.ping) : toast('Ping preview: “'+b.dataset.ping+'”')));
 document.getElementById('sendPing').addEventListener('click',()=>{let v=document.getElementById('customPing').value.trim();if(!v)return toast('Write a little message first ♡');window.OW?.paired ? window.OW.sendPing(v) : toast('Ping preview: “'+v+'”')});
-document.getElementById('updateNote').addEventListener('click',()=>{let v=document.getElementById('noteText').value.trim();if(!v)return toast('Write a little note first ♡');document.getElementById('homeNote').textContent=v;if(window.OW?.paired){window.OW.sendWidgetNote(v)}else if(putSaved('note',v))toast('Your note was saved on this device ♡')});
+// Note composer retired; historical notes and database code are kept intact.
 const savedNote=getSaved('note');if(savedNote){document.getElementById('homeNote').textContent=savedNote;document.getElementById('noteText').value=savedNote}
 
 const canvas=document.getElementById('drawCanvas'),ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.lineWidth=9;ctx.lineCap='round';ctx.strokeStyle='#b8758c';let drawing=false,last=null;
