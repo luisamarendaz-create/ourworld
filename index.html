@@ -114,6 +114,20 @@ body{background:linear-gradient(160deg,#f5cbe2 0%,#fce8ef 43%,#fff0ec 75%,#f9dbe
 @media(max-width:370px){.counter-number{font-size:38px}.love-counter h3{font-size:12px}.counter-breakdown{font-size:9px}.counter-detail{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.section.active{animation:none}html{scroll-behavior:auto}}
 
+
+/* Daily question: new card only, existing Our Widget and navigation are preserved. */
+.daily-question-panel{border:2px solid #edb5c9;border-radius:18px;background:linear-gradient(145deg,#ffe0eb,#fff0ec);padding:18px;color:#76354e;box-shadow:inset 0 0 0 1px #fff7fa}
+.daily-eyebrow{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:#9e5d79;font-weight:800;margin-bottom:9px}
+.daily-question-text{font-family:Georgia,serif;font-size:clamp(19px,2.6vw,25px);line-height:1.32;color:#712c49;margin-bottom:16px}
+.daily-field-label{display:block;font-size:12px;font-weight:750;margin:0 0 8px}
+.daily-answer-input{min-height:85px!important;background:#fffafb!important;line-height:1.5}
+.daily-answer-bubble{border-radius:14px;padding:13px 15px;background:#fff9fa;border:1px solid #ebb8cc;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;margin:10px 0}
+.daily-answer-bubble::before{content:'You answered ♡';display:block;text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:1px;color:#985270;margin-bottom:8px}
+.daily-partner-answer{border:2px dashed #dc9db8;border-radius:13px;background:#f9dce7;padding:13px 14px;font-size:12px;line-height:1.55;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.daily-partner-answer.unlocked{border-style:solid;background:#fff8ed}
+.daily-partner-answer.unlocked::before{content:'Your person answered ♡';display:block;font-size:10px;text-transform:uppercase;font-weight:800;letter-spacing:1px;color:#97566f;margin-bottom:6px}
+.daily-help{font-size:11px;color:#927182;margin:11px 0 0;line-height:1.5}
+@media(max-width:520px){.daily-question-panel{padding:14px}.daily-question-text{font-size:20px}}
 </style>
 </head>
 <body>
@@ -187,9 +201,22 @@ body{background:linear-gradient(160deg,#f5cbe2 0%,#fce8ef 43%,#fff0ec 75%,#f9dbe
    </div>
    <div class="actions"><button class="btn" onclick="showTab('pings')">✧ Make a custom ping ♡</button></div>
   </div>
-  <div class="card"><div class="cardhead"><div><h3>Today's little note</h3><div class="sub">A preview of your shared widget</div></div><span>✦</span></div>
-   <div class="note"><div class="note-top">A note from your person</div><div class="note-text" id="homeNote">Distance means so little when someone means so much. ♡</div><div class="note-foot">OurWorld · just for us</div></div>
-   <div class="actions"><button class="btn secondary" onclick="showTab('widget')">Create a note</button></div>
+  <div class="card daily-question-card" aria-label="Question of the day" id="dailyQuestionCard">
+   <div class="cardhead"><div><h3>Question of the day ♡</h3><div class="sub">One little question. Two hearts. Your answers stay private until you answer.</div></div><span aria-hidden="true">✦</span></div>
+   <div class="daily-question-panel">
+    <div class="daily-eyebrow" id="dailyQuestionDate">New question at 10 AM Derby time ♡</div>
+    <div class="daily-question-text" id="dailyQuestionText" aria-live="polite">Sign in and connect your private space to answer together ♡</div>
+    <form id="dailyAnswerForm" class="hidden">
+      <label for="dailyAnswerText" class="daily-field-label">Your answer ♡</label>
+      <textarea class="field daily-answer-input" id="dailyAnswerText" maxlength="2000" placeholder="Tell your person what’s in your heart…" required></textarea>
+      <div class="actions"><button class="btn" id="dailyAnswerSubmit" type="submit">Send my answer ♡</button></div>
+    </form>
+    <div id="dailyMyAnswer" class="daily-answer-bubble hidden"></div>
+    <div id="dailyPartnerAnswer" class="daily-partner-answer" aria-live="polite">🔒 Your person's answer unlocks after you submit yours.</div>
+    <p class="daily-help" id="dailyQuestionStatus">Your answers are shared only with your person.</p>
+   </div>
+   <!-- Keep the original note-preview target for Our Widget, but not on the homepage. -->
+   <div id="homeNote" hidden aria-hidden="true"></div>
   </div>
  </div>
  <div class="card" style="margin-top:18px"><div class="cardhead"><div><h3>Our little world</h3><div class="sub">A few places to keep your favourite things.</div></div></div>
@@ -295,6 +322,67 @@ const OW_CONFIG = {
   });
   let user = null, pairId = null, channel = null, lastInvite = '', lastPhotoObjectURL = '', reloadTimer = null, drawVersion = '';
   let widgetRenderId=0, widgetUrls=[];
+  let dailyCurrentDay='', dailyLoading=false, dailyPromise=null;
+  const dailyDerbyDay=()=>{const now=new Date();const uk=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(now);const get=t=>uk.find(x=>x.type===t)?.value;const day=`${get('year')}-${get('month')}-${get('day')}`;if(Number(get('hour'))>=10)return day;const previous=new Date(Date.UTC(Number(get('year')),Number(get('month'))-1,Number(get('day'))-1));return previous.toISOString().slice(0,10);};
+  function dailyReset(){
+    dailyCurrentDay='';
+    el('dailyQuestionDate').textContent='New question at 10 AM Derby time ♡';
+    el('dailyQuestionText').textContent='Sign in and connect your private space to answer together ♡';
+    el('dailyAnswerForm').classList.add('hidden');
+    el('dailyMyAnswer').classList.add('hidden');
+    el('dailyPartnerAnswer').className='daily-partner-answer';
+    el('dailyPartnerAnswer').textContent='🔒 Your person’s answer unlocks after you submit yours.';
+    el('dailyQuestionStatus').textContent='Your answers are shared only with your person.';
+  }
+  async function loadDailyQuestion(){
+    if(!user||!pairId){dailyReset();return;}
+    if(dailyLoading)return dailyPromise;
+    const currentPair=pairId,currentUser=user.id;
+    dailyLoading=true;
+    dailyPromise=(async()=>{
+      const {data:q,error:qErr}=await client.rpc('ourworld_get_daily_question');
+      if(qErr)throw qErr;
+      const item=Array.isArray(q)?q[0]:q;
+      if(!item?.question_day||!item?.question_text)throw new Error('Today’s question is not available.');
+      const {data:answers,error:aErr}=await client.from('ourworld_daily_answers')
+        .select('sender_id,answer,created_at').eq('pair_id',currentPair).eq('question_day',item.question_day);
+      if(aErr)throw aErr;
+      if(pairId!==currentPair||user?.id!==currentUser)return;
+      dailyCurrentDay=item.question_day;
+      el('dailyQuestionDate').textContent=new Date(item.question_day+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})+' · Our question ♡';
+      el('dailyQuestionText').textContent=item.question_text;
+      const mine=(answers||[]).find(a=>a.sender_id===currentUser);
+      const theirs=(answers||[]).find(a=>a.sender_id!==currentUser);
+      el('dailyAnswerForm').classList.toggle('hidden',!!mine);
+      el('dailyMyAnswer').classList.toggle('hidden',!mine);
+      if(mine)el('dailyMyAnswer').textContent=mine.answer;
+      const partner=el('dailyPartnerAnswer');
+      partner.className='daily-partner-answer'+(mine&&theirs?' unlocked':'');
+      partner.textContent=mine?(theirs?theirs.answer:'Your person hasn’t answered yet. Their answer will appear here ♡'):'🔒 Answer first to unlock your person’s response ♡';
+      el('dailyQuestionStatus').textContent=mine?'Your answer is saved ♡ A new question arrives tomorrow.':'Only you can see your answer before your person submits theirs.';
+    })().catch(e=>{
+      if(pairId===currentPair){el('dailyQuestionStatus').textContent='Question unavailable: '+(e?.message||String(e))+' · Check that the daily question SQL has been installed.';}
+      console.warn('OurWorld daily question:',e);
+    }).finally(()=>{dailyLoading=false;dailyPromise=null;});
+    return dailyPromise;
+  }
+  el('dailyAnswerForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!user||!pairId)return toast('Sign in and connect your couple space first ♡');
+    const answer=el('dailyAnswerText').value.trim();
+    if(!answer)return toast('Write your answer first ♡');
+    if(answer.length>2000)return toast('Keep your answer under 2000 characters ♡');
+    const button=el('dailyAnswerSubmit');button.disabled=true;
+    try{
+      // The database enforces one answer per person per day, with no edits afterward.
+      const {error}=await client.from('ourworld_daily_answers').insert({pair_id:pairId,sender_id:user.id,question_day:dailyCurrentDay,answer});
+      if(error)throw error;
+      el('dailyAnswerText').value='';
+      toast('Answer saved ♡ Your person’s answer is now unlocked if they replied.');
+      await loadDailyQuestion();
+    }catch(e){showError(e)}finally{button.disabled=false}
+  });
+
   el('setupBox').classList.add('hidden');
   const toggle = (id, shown) => el(id).classList.toggle('hidden', !shown);
   const setStatus = msg => { el('accountStatus').textContent=msg; };
@@ -367,6 +455,7 @@ const OW_CONFIG = {
   }
 
   function resetSharedUI() {
+    dailyReset();
     el('pingHistory').textContent='Sign in and pair to see recent pings.';
     if (lastPhotoObjectURL) URL.revokeObjectURL(lastPhotoObjectURL);
     lastPhotoObjectURL='';
@@ -401,7 +490,7 @@ const OW_CONFIG = {
     pairId=pid || null; OW.paired=!!pid;
     toggle('pairBox',!pid || !!lastInvite);toggle('connectedBox',!!pid);
     toggle('createPair',!pid);toggle('joinPair',!pid);toggle('joinCode',!pid);toggle('renewInvite',!!pid && !!lastInvite);
-    if(!pid){toggle('pushBox',false);syncStatus('Waiting for private pairing');return;}
+    if(!pid){dailyReset();toggle('pushBox',false);syncStatus('Waiting for private pairing');return;}
     if(different){resetSharedUI();await reloadAll();await subscribe();}
     updatePushUI().catch(e=>console.warn("OurWorld push subscription restore:",e));
   }
@@ -412,6 +501,7 @@ const OW_CONFIG = {
       .on('postgres_changes',{event:'*',schema:'public',table:'ourworld_state',filter:'pair_id=eq.'+id},()=>queueReload())
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'ourworld_pings',filter:'pair_id=eq.'+id},()=>queueReload())
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'ourworld_widget_items',filter:'pair_id=eq.'+id},()=>queueReload())
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'ourworld_daily_answers',filter:'pair_id=eq.'+id},()=>loadDailyQuestion().catch(console.warn))
       .subscribe(status=>syncStatus(status==='SUBSCRIBED'?'Live sync connected ♡':status==='CHANNEL_ERROR'?'Live sync disconnected · reopen the app to retry':status==='TIMED_OUT'?'Sync timed out · reopen the app to retry':'Connecting to live updates…'));
   }
   function queueReload(){clearTimeout(reloadTimer);reloadTimer=setTimeout(()=>reloadAll().catch(showError),220)}
@@ -430,6 +520,7 @@ const OW_CONFIG = {
     for(const s of stateResult.data)await displayState(s);
     renderPings(pingsResult.data);
     await renderWidgetHistory(widgetResult.data);
+    await loadDailyQuestion();
   }
   async function displayState(s){
     if(s.kind==='note') {el('homeNote').textContent=s.value; if(document.activeElement!==el('noteText'))el('noteText').value=s.value;}
@@ -599,6 +690,7 @@ const OW_CONFIG = {
   });
   resetSharedUI();scheduleAuthRefresh();
   if(new URLSearchParams(location.search).get('tab')==='widget')showTab('widget');
+  setInterval(()=>{if(OW.paired && dailyDerbyDay()!==dailyCurrentDay)loadDailyQuestion().catch(console.warn)},60000);
   window.addEventListener('focus',()=>{
     scheduleAuthRefresh();
     if(OW.paired)reloadAll().catch(showError);
