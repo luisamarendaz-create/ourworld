@@ -169,6 +169,26 @@ body{background:linear-gradient(160deg,#f5cbe2 0%,#fce8ef 43%,#fff0ec 75%,#f9dbe
 .album-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:17px}.album-photo{border:2px solid #f1d1db;border-radius:9px;padding:0;overflow:hidden;background:#fff;aspect-ratio:1;cursor:pointer}.album-photo img{width:100%;height:100%;object-fit:cover;display:block}.album-photo-empty{grid-column:1/-1;text-align:center;background:#fff9fc;border:2px dashed #edbbce;border-radius:12px;color:#91687d;padding:28px 15px;font-size:13px;line-height:1.6}
 .album-lightbox{max-width:min(93vw,850px);max-height:89vh;padding:15px;border:2px solid #e69fba;border-radius:14px;background:#fff8fb;box-shadow:0 20px 60px #30182566}.album-lightbox::backdrop{background:#351524bd}.album-lightbox img{display:block;max-width:100%;max-height:70vh;object-fit:contain;margin:auto}.album-lightbox p{text-align:center;color:#7b445e;font-size:13px;margin:10px 0 0}.album-lightbox-close{display:block;margin-left:auto;margin-bottom:7px;border:none;background:#f6d7e4;color:#7a3855;border-radius:7px;padding:7px 12px;cursor:pointer}
 @media(min-width:750px){.albums-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:420px){.albums-panel{padding:14px}.albums-grid{gap:9px}.album-cover{height:112px}.album-tile-info strong{font-size:12px}.album-tile-info small{font-size:10px}.album-photo{border-width:1px}}
+
+/* Dreamy Pixel: captions and editable shared covers */
+.album-thumb-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.album-caption-guide{display:flex;align-items:center;gap:7px;color:#8c4568;font-size:11px;background:#fff2f8;border:2px dashed #d99ab6;border-radius:9px;padding:7px 9px;line-height:1.25}
+.pixel-chat-svg{width:22px;height:22px;flex:none;image-rendering:pixelated;filter:drop-shadow(2px 2px 0 #dca2b9)}
+.album-photo{position:relative}
+.album-comment-badge{position:absolute;top:5px;right:5px;width:29px;height:29px;display:grid;place-items:center;background:#fff7fb;border:2px solid #a94b78;box-shadow:2px 2px 0 #773452;border-radius:4px;pointer-events:none}
+.album-comment-badge .pixel-chat-svg{width:20px;height:20px;filter:none}
+.album-heading-controls{display:flex;justify-content:flex-end;margin:-4px 0 13px}
+.album-edit-btn{background:#fff9fc;border:2px solid #cd87a6;border-radius:7px;box-shadow:2px 3px 0 #dba0b8;color:#8a4264;padding:8px 12px;font:750 12px inherit;cursor:pointer}
+.album-editor{border:2px dashed #dba0b6;background:#fff6fb;border-radius:12px;padding:12px;margin:0 0 15px;color:#7c3758}
+.album-editor h4{margin:0 0 4px;font-size:14px}.album-editor p{font-size:11px;margin:0 0 10px;color:#956b7c}
+.album-cover-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:11px}
+.album-cover-choice{aspect-ratio:1;position:relative;min-width:0;padding:0;border:2px solid #e5b8cc;background:#ffe5f0;border-radius:9px;overflow:hidden;cursor:pointer}
+.album-cover-choice img{width:100%;height:100%;object-fit:cover;display:block}
+.album-cover-choice.selected{border:3px solid #9f3c70;box-shadow:0 0 0 2px #fffcfc,0 0 0 4px #c979a1}
+.album-cover-choice.selected:after{content:'♥';position:absolute;top:2px;right:3px;background:#fff2f8;color:#993c68;padding:0 4px;border-radius:4px;font-size:14px}
+.album-cover-choice.default{display:grid;place-items:center;font-size:25px}
+.album-editor-actions{display:flex;gap:9px;flex-wrap:wrap}.album-editor-actions .btn{font-size:12px;padding:9px 13px}
+@media(max-width:420px){.album-cover-choices{gap:6px}.album-caption-guide{font-size:10px;padding:6px}.album-comment-badge{width:25px;height:25px;top:3px;right:3px}.album-comment-badge .pixel-chat-svg{width:18px;height:18px}}
 </style>
 </head>
 <body>
@@ -304,7 +324,9 @@ body{background:linear-gradient(160deg,#f5cbe2 0%,#fce8ef 43%,#fff0ec 75%,#f9dbe
   <div id="albumDetail" class="album-detail hidden">
    <button class="album-back" id="albumBack" type="button">← All our albums</button>
    <div class="album-detail-heading"><div><div class="album-eyebrow">♡ A CHAPTER OF OUR STORY ♡</div><h3 id="albumDetailTitle"></h3><p id="albumDetailSubtitle"></p></div><div class="album-pixel-heart" aria-hidden="true">✿</div></div>
-   <div class="album-upload-box"><label for="albumPhotoInput">Add pictures to this chapter ♡</label><input class="field" id="albumPhotoInput" type="file" accept="image/*" multiple><label class="album-caption-label" for="albumCaption">A little caption (optional)</label><input class="field" id="albumCaption" type="text" maxlength="240" placeholder="One moment I never want to forget…"><button class="btn" id="albumUpload" type="button">♡ Add photos</button><p class="album-feedback" id="albumUploadStatus" role="status">Choose photos from your phone; both of you will see them here.</p></div>
+   <div class="album-heading-controls"><button class="album-edit-btn" id="editAlbum" type="button">✎ Edit album ♡</button></div>
+   <div id="albumEditor" class="album-editor hidden"><h4>✧ Choose our album cover</h4><p>Either of you can select any photo in this album. The cover stays the same until one of you changes it.</p><div class="album-cover-choices" id="albumCoverChoices"></div><div class="album-editor-actions"><button class="btn" id="saveAlbumCover" type="button">♡ Save cover</button><button class="album-back" id="cancelAlbumEdit" type="button">Cancel</button></div><p class="album-feedback" id="albumEditStatus" role="status"></p></div>
+   <div class="album-upload-box"><label for="albumPhotoInput">Add pictures to this chapter ♡</label><input class="field" id="albumPhotoInput" type="file" accept="image/*" multiple><label class="album-caption-label" for="albumCaption">A little caption (optional)</label><input class="field" id="albumCaption" type="text" maxlength="240" placeholder="One moment I never want to forget…"><div class="album-thumb-tools"><button class="btn" id="albumUpload" type="button">♡ Add photos</button><div class="album-caption-guide" aria-label="A pixel speech bubble means the picture has a caption"><span id="albumGuideIcon" aria-hidden="true"></span><span>Speech bubble =<br>photo has a caption</span></div></div><p class="album-feedback" id="albumUploadStatus" role="status">Choose photos from your phone; both of you will see them here.</p></div>
    <div id="albumPhotos" class="album-photos" aria-live="polite"></div>
   </div>
  </div>
@@ -696,10 +718,10 @@ const OW_CONFIG = {
     ['special-days','Special Days','Days worth celebrating','🎂','#f8e5d5'],
     ['just-us','Just Us','Everyday little memories','🤍','#eee1ea']
   ];
-  let albumCurrent=null,albumData=[],photoData=[],albumUrls=[],albumRender=0,albumsBusy=false;
+  let albumCurrent=null,albumData=[],photoData=[],albumUrls=[],albumRender=0,albumsBusy=false,selectedAlbumCover=null;
   const alb=id=>document.getElementById(id);
   function albumCleanUrls(){albumUrls.forEach(u=>URL.revokeObjectURL(u));albumUrls=[];}
-  function albumReset(){albumCurrent=null;albumData=[];photoData=[];albumRender++;albumCleanUrls();alb('albumDetail').classList.add('hidden');alb('albumsGrid').replaceChildren();alb('albumsStatus').textContent='Sign in and connect your private space to save memories together ♡';}
+  function albumReset(){albumCurrent=null;albumData=[];photoData=[];albumRender++;albumCleanUrls();alb('albumDetail').classList.add('hidden');alb('albumEditor').classList.add('hidden');alb('albumsGrid').replaceChildren();alb('albumsStatus').textContent='Sign in and connect your private space to save memories together ♡';}
   async function ensureFixedAlbums(id){
     // Idempotent: two phones may initialize at the same time.
     const {error}=await client.from('ourworld_albums').upsert(fixedAlbums.map(([slug,title,description,emoji])=>({pair_id:id,slug,title,description,emoji,is_default:true})),{onConflict:'pair_id,slug',ignoreDuplicates:true});
@@ -718,7 +740,7 @@ const OW_CONFIG = {
     try{
       await ensureFixedAlbums(id);
       const [a,p]=await Promise.all([
-        client.from('ourworld_albums').select('id,slug,title,description,emoji,is_default,created_at').eq('pair_id',id).order('created_at',{ascending:true}),
+        client.from('ourworld_albums').select('id,slug,title,description,emoji,is_default,cover_photo_id,created_at').eq('pair_id',id).order('created_at',{ascending:true}),
         client.from('ourworld_album_photos').select('id,album_id,storage_path,caption,uploaded_by,created_at').eq('pair_id',id).order('created_at',{ascending:false}).limit(500)
       ]);
       if(a.error)throw a.error;if(p.error)throw p.error;
@@ -734,7 +756,8 @@ const OW_CONFIG = {
         const tile=document.createElement('button');tile.type='button';tile.className='album-tile';
         const cover=document.createElement('div');cover.className='album-cover';
         cover.style.setProperty('--cover-color',fixedAlbums.find(x=>x[0]===item.slug)?.[4]||'#f7dce9');
-        if(count.length){const pic=document.createElement('img');pic.alt='Album cover for '+item.title;pic.loading='lazy';cover.append(pic);albumImage(count[0].storage_path,stamp,pic).catch(()=>{pic.remove();const symbol=document.createElement('span');symbol.className='placeholder';symbol.textContent=item.emoji||'📷';cover.append(symbol)})}
+        const chosenCover=count.find(p=>p.id===item.cover_photo_id);
+        if(chosenCover){const pic=document.createElement('img');pic.alt='Album cover for '+item.title;pic.loading='lazy';cover.append(pic);albumImage(chosenCover.storage_path,stamp,pic).catch(()=>{pic.remove();const symbol=document.createElement('span');symbol.className='placeholder';symbol.textContent=item.emoji||'📷';cover.append(symbol)})}
         else{const symbol=document.createElement('span');symbol.className='placeholder';symbol.textContent=item.emoji||'📷';cover.append(symbol)}
         const info=document.createElement('div');info.className='album-tile-info';const title=document.createElement('strong');title.textContent=item.title;const desc=document.createElement('small');desc.textContent=(item.description||'Our own little chapter')+' · '+count.length+' photo'+(count.length===1?'':'s');info.append(title,desc);tile.append(cover,info);
         tile.onclick=()=>openAlbum(item.id);grid.append(tile);
@@ -749,16 +772,53 @@ const OW_CONFIG = {
     const root=alb('albumPhotos');root.replaceChildren();const photos=photoData.filter(p=>p.album_id===id);
     if(!photos.length){const empty=document.createElement('p');empty.className='album-photo-empty';empty.textContent='No photos in this chapter yet ♡ Add your first memory together.';root.append(empty)}
     else for(const p of photos){
-      const thumb=document.createElement('button');thumb.type='button';thumb.className='album-photo';thumb.title=p.caption||'Open picture';const img=document.createElement('img');img.alt=p.caption||'Shared album photo';img.loading='lazy';thumb.append(img);root.append(thumb);
+      const thumb=document.createElement('button');thumb.type='button';thumb.className='album-photo';thumb.title=p.caption||'Open picture';const img=document.createElement('img');img.alt=p.caption||'Shared album photo';img.loading='lazy';thumb.append(img);if(p.caption&&p.caption.trim()){const badge=document.createElement('span');badge.className='album-comment-badge';badge.innerHTML=pixelChatSvg;badge.setAttribute('aria-label','Photo has a caption');thumb.append(badge)}root.append(thumb);
       const stamp=albumRender;albumImage(p.storage_path,stamp,img).catch(()=>{thumb.textContent='Photo unavailable'});
       thumb.onclick=async()=>{
         const modal=alb('albumLightbox');const big=alb('albumLightboxImage');alb('albumLightboxCaption').textContent=p.caption||'A little moment of us ♡';
         big.src=img.src||'';if(!big.src)return; if(!modal.open)modal.showModal();
       };
     }
+    if(!alb('albumEditor').classList.contains('hidden'))renderCoverChoices();
     if(!quiet)alb('albumDetail').scrollIntoView({behavior:'smooth',block:'start'});
   }
-  alb('albumBack').onclick=()=>{albumCurrent=null;alb('albumDetail').classList.add('hidden');alb('albumsGrid').scrollIntoView({behavior:'smooth',block:'start'})};
+  // Tiny stepped speech bubble, used only for photographs with a caption.
+  const pixelChatSvg='<svg class="pixel-chat-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true" shape-rendering="crispEdges"><path d="M5 3h14v2h2v12h-3v3h-5v-3H5v-2H3V5h2z" fill="#fff2f8" stroke="#8f3d69" stroke-width="2"/><path d="M7 10h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z" fill="#8f3d69"/></svg>';
+  alb('albumGuideIcon').innerHTML=pixelChatSvg;
+  function renderCoverChoices(){
+    const item=albumData.find(a=>a.id===albumCurrent);if(!item)return;
+    const choices=alb('albumCoverChoices');choices.replaceChildren();
+    const addChoice=(photo)=>{
+      const btn=document.createElement('button');btn.type='button';btn.className='album-cover-choice'+(!photo?' default':'')+(selectedAlbumCover===(photo?.id||null)?' selected':'');
+      btn.setAttribute('aria-label',photo?'Use this picture as the cover':'Keep the dreamy album icon as the cover');
+      btn.setAttribute('aria-pressed',String(selectedAlbumCover===(photo?.id||null)));
+      if(photo){const img=document.createElement('img');img.alt=photo.caption||'Choose picture';btn.append(img);albumImage(photo.storage_path,albumRender,img).catch(()=>{btn.textContent='♡'})}
+      else btn.textContent=item.emoji||'♡';
+      btn.onclick=()=>{selectedAlbumCover=photo?.id||null;renderCoverChoices()};choices.append(btn);
+    };
+    addChoice(null);
+    photoData.filter(p=>p.album_id===albumCurrent).forEach(addChoice);
+  }
+  alb('editAlbum').onclick=()=>{
+    const item=albumData.find(a=>a.id===albumCurrent);if(!item)return;
+    const editor=alb('albumEditor');const willOpen=editor.classList.contains('hidden');
+    editor.classList.toggle('hidden',!willOpen);
+    if(willOpen){selectedAlbumCover=item.cover_photo_id||null;alb('albumEditStatus').textContent='';renderCoverChoices()}
+  };
+  alb('cancelAlbumEdit').onclick=()=>alb('albumEditor').classList.add('hidden');
+  alb('saveAlbumCover').onclick=async()=>{
+    if(!OW.paired||!albumCurrent)return toast('Connect your private space first ♡');
+    const id=albumCurrent,pid=pairId,chosen=selectedAlbumCover;
+    if(chosen&&!photoData.some(p=>p.id===chosen&&p.album_id===id))return toast('Choose a picture from this album ♡');
+    const btn=alb('saveAlbumCover');btn.disabled=true;alb('albumEditStatus').textContent='Saving our cover ♡';
+    try{
+      const {data,error}=await client.from('ourworld_albums').update({cover_photo_id:chosen}).eq('id',id).eq('pair_id',pid).select('id').single();
+      if(error)throw error;if(!data)throw new Error('Could not update this album');
+      alb('albumEditor').classList.add('hidden');toast('Album cover saved for both of you ♡');await loadAlbums();
+    }catch(e){alb('albumEditStatus').textContent='Could not save cover: '+(e.message||String(e))}
+    finally{btn.disabled=false}
+  };
+  alb('albumBack').onclick=()=>{albumCurrent=null;alb('albumEditor').classList.add('hidden');alb('albumDetail').classList.add('hidden');alb('albumsGrid').scrollIntoView({behavior:'smooth',block:'start'})};
   alb('albumLightboxClose').onclick=()=>alb('albumLightbox').close();
   alb('albumLightbox').onclick=e=>{if(e.target===alb('albumLightbox'))alb('albumLightbox').close()};
   alb('createAlbum').onclick=async()=>{
