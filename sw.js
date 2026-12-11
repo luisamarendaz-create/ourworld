@@ -38,7 +38,7 @@ self.addEventListener('fetch', event => {
 self.addEventListener('push', event => {
   let data={};
   try { data=event.data?.json() || {}; } catch { data={body:event.data?.text() || ''}; }
-  const title='OurWorld ♡';
+  const title=data.daily_question ? 'Question Time!' : 'OurWorld ♡';
   const body=(typeof data.body==='string' ? data.body : 'Your person sent you something ♡').slice(0,500);
   event.waitUntil(self.registration.showNotification(title,{
     body,icon:'./icon-192.png',badge:'./favicon-32x32.png',
